@@ -1,10 +1,11 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 )
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.nextURL)
 	if err != nil {
 		return err
@@ -19,8 +20,11 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
-		locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.prevURL)
+func commandMapb(cfg *config, args ...string) error {
+	if cfg.prevURL == nil {
+		return errors.New("you're on the first page")
+	}
+	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.prevURL)
 	if err != nil {
 		return err
 	}
