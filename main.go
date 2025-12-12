@@ -10,6 +10,7 @@ func main() {
 	pokeClient := pokeapi.NewClient(timeout, cacheInterval)
 	cfg := &config{
 		pokeapiClient: pokeClient,
+		pokedex: make(map[string]pokeapi.Pokemon),
 	}
 	startRepl(cfg)
 }
