@@ -1,13 +1,20 @@
 package main
 
 import (
-	"fmt"
-	"strings"
 	"bufio"
+	"fmt"
 	"os"
+	"strings"
+	"github.com/kenzierivan/pokedexcli/internal/pokeapi"
 )
 
-func startRepl() {
+type config struct {
+	pokeapiClient pokeapi.Client
+	nextURL       *string
+	prevURL       *string
+}
+
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokemon > ")
@@ -20,12 +27,15 @@ func startRepl() {
 		commandName := input[0]
 
 		if c, ok := getCommands()[commandName]; ok {
-			c.callback()
+			err := c.callback(cfg)
+			if err != nil {
+				fmt.Println(err)
+			}
+			continue
 		} else {
 			fmt.Println("Unknown command")
 		}
-		
-		
+
 	}
 }
 
@@ -36,9 +46,9 @@ func cleanInput(text string) []string {
 }
 
 type cliCommand struct {
-	name string
+	name        string
 	description string
-	callback func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -47,6 +57,16 @@ func getCommands() map[string]cliCommand {
 			name:        "help",
 			description: "Displays a help message",
 			callback:    commandHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "Displays the names of 20 location areas",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the names of the previous 20 location areas",
+			callback:    commandMapb,
 		},
 		"exit": {
 			name:        "exit",
